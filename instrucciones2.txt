@@ -1,0 +1,82 @@
+# Prompt de la Aplicación: UNO Social Connect
+
+Este documento describe las pantallas y funcionalidades de la aplicación de juego de cartas UNO Social Connect.
+
+## 1. Pantalla de Inicio (Home)
+
+**Archivo:** `src/app/page.tsx`
+
+### Descripción
+Es la pantalla de bienvenida y el punto de entrada principal para los jugadores. Presenta un diseño limpio y centrado, invitando al usuario a participar.
+
+### Funcionalidades
+- **Campo "Player Name"**: Un campo de texto donde el usuario debe ingresar un nombre de jugador. Este nombre se utilizará en todas las sesiones de juego. La validación requiere que el nombre tenga entre 2 y 12 caracteres.
+- **Botón "Create Game"**: Al hacer clic, genera un código de juego único y redirige al usuario a la pantalla del Lobby (`/lobby/[gameId]`) como anfitrión de la partida.
+- **Botón "Join Game"**: Redirige al usuario a la pantalla "Join Game" (`/join`) para que pueda ingresar un código de partida existente.
+- **Botón "Play Solo (vs AI)"**: Inicia una partida para un solo jugador directamente, saltándose el lobby y redirigiendo a la pantalla de juego (`/game/solo`) donde el usuario jugará contra oponentes controlados por la IA.
+
+---
+
+## 2. Pantalla para Unirse a una Partida (Join Game)
+
+**Archivo:** `src/app/join/page.tsx`
+
+### Descripción
+Una pantalla simple diseñada para que los jugadores se unan a una partida ya creada por un anfitrión.
+
+### Funcionalidades
+- **Campo "Game Code"**: Un campo de texto donde el usuario ingresa el código de 6 caracteres (no distingue mayúsculas de minúsculas) que le compartió el anfitrión.
+- **Botón "Join Lobby"**: Valida el código ingresado y, si es correcto, redirige al jugador al lobby de la partida correspondiente.
+- **Botón de Retroceso**: Un icono de flecha que permite al usuario regresar a la pantalla de inicio.
+
+---
+
+## 3. Sala de Espera (Lobby)
+
+**Archivo:** `src/app/lobby/[gameId]/page.tsx`
+
+### Descripción
+Es la sala de espera donde los jugadores se reúnen antes de que comience la partida. El anfitrión tiene el control para iniciar el juego.
+
+### Funcionalidades
+- **Visualización del Código de Juego**: Muestra de forma prominente el código de la partida para que el anfitrión pueda compartirlo fácilmente.
+- **Botones "Copy" y "Share"**: Permiten al anfitrión copiar el código al portapapeles o usar la función de compartir nativa del dispositivo.
+- **Lista de Jugadores (`PlayerList`)**: Muestra las tarjetas de los jugadores que se han unido al lobby. Indica quién es el anfitrión con un ícono de corona. El anfitrión también tiene la opción de expulsar a otros jugadores.
+- **Botón "Start Game" (Solo para el anfitrión)**: Este botón es visible únicamente para el jugador que creó la partida. Se activa cuando hay al menos 2 jugadores en el lobby. Al hacer clic, redirige a todos los jugadores a la pantalla de juego (`/game/[gameId]`) para comenzar la partida.
+- **Chat**: Un componente de chat integrado (`/components/shared/Chat.tsx`) que permite a los jugadores comunicarse mientras esperan en el lobby. Incluye mensajes rápidos predefinidos.
+- **Botón de Retroceso**: Permite a cualquier jugador salir del lobby y volver a la página anterior.
+
+---
+
+## 4. Pantalla de Juego (Game Board)
+
+**Archivos:**
+- `src/app/game/[gameId]/page.tsx` (Multijugador)
+- `src/app/game/solo/page.tsx` (Un jugador vs. IA)
+- `src/components/game/GameBoard.tsx` (Componente principal del tablero)
+
+### Descripción
+Es el corazón de la aplicación, donde se desarrolla la partida de UNO. La interfaz muestra la mano del jugador, el mazo de descarte, el mazo para robar y a los oponentes.
+
+### Funcionalidades
+- **Inicio del Juego**:
+    - En modo **multijugador**, la partida comienza solo después de que el anfitrión presiona "Start Game" en el lobby.
+    - En modo **solo**, la partida comienza automáticamente al cargar la página.
+- **Mano del Jugador (`PlayerHand`)**: Muestra las cartas del jugador en la parte inferior de la pantalla. Las cartas jugables se resaltan cuando es el turno del jugador.
+- **Oponentes (`Opponent`)**: Muestra a los otros jugadores (controlados por humanos o por la IA) en diferentes posiciones de la pantalla. Se visualiza su avatar, nombre y la cantidad de cartas que tienen. El oponente cuyo turno está activo se resalta visualmente.
+- **Mazo de Descarte y Robo**: En el centro de la pantalla se muestra la última carta jugada en el mazo de descarte y el mazo para robar. Hacer clic en el mazo de robo permite al jugador tomar una carta si no tiene una jugable.
+- **Lógica de Turnos**: El juego sigue el orden de los jugadores. La lógica maneja la inversión de la dirección (carta "Reversa") y el salto de turnos (cartas "Salto", "+2", "+4").
+- **Mecánica de Cartas Especiales**:
+    - **Salto**: El siguiente jugador pierde su turno.
+    - **Reversa**: Invierte el orden de los turnos.
+    - **+2 (Draw Two)**: El siguiente jugador roba dos cartas y pierde su turno.
+    - **+4 (Wild Draw Four)**: El jugador elige un nuevo color, y el siguiente jugador roba cuatro cartas y pierde su turno.
+    - **Comodín (Wild)**: El jugador que la tira elige un nuevo color.
+- **Selección de Color (`WildColorPicker`)**: Cuando un jugador juega una carta de comodín, aparece un diálogo modal para que seleccione el siguiente color.
+- **Robo de Cartas**: Si un jugador no tiene una carta jugable, debe hacer clic en el mazo de robo. El juego le dará cartas automáticamente hasta que obtenga una que pueda jugar, y esa carta se jugará de inmediato.
+- **Turnos de la IA**: Los oponentes controlados por la IA juegan sus turnos automáticamente después de un breve retraso, tomando decisiones lógicas sobre qué carta jugar o cuándo robar.
+- **Botón "UNO!"**: Un botón que el jugador debe presionar cuando le queda una sola carta. (Actualmente es decorativo y no tiene funcionalidad de penalización).
+- **Chat en el Juego**: Un botón de chat abre un panel lateral para que los jugadores puedan conversar durante la partida.
+- **Botón "Restart Game"**: Permite reiniciar la partida en cualquier momento.
+
+    

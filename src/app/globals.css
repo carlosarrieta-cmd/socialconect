@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-dark-bg text-white font-sans antialiased;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 1.5s infinite linear;
+}
+
+:root {
+  --uno-red: #ef4444;
+  --uno-yellow: #eab308;
+  --uno-green: #22c55e;
+  --uno-blue: #3b82f6;
+
+  --dark-bg: #0b0e11;
+  --dark-surface: #15191c;
+  --dark-lighter: #1e2329;
+  --primary-blue: #3b82f6;
+}
+
+@layer components {
+  .btn-premium {
+    @apply relative px-6 py-3 md:px-8 md:py-4 font-black uppercase tracking-[0.1em] md:tracking-[0.2em] italic text-white transition-all duration-300 rounded-xl md:rounded-2xl bg-primary-blue hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-primary-blue/20 disabled:opacity-50 text-sm md:text-base;
+  }
+
+  .input-premium {
+    @apply w-full bg-black/40 border-2 border-white/5 rounded-xl md:rounded-2xl p-4 md:p-5 text-white focus:outline-none focus:border-primary-blue/50 transition-all text-lg md:text-xl font-bold placeholder:text-white/10;
+  }
+}
+
+.uno-card-shadow {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+}
+
+/* Responsive card sizes */
+.uno-card {
+  @apply w-16 h-24 md:w-20 md:h-28 lg:w-24 lg:h-36;
+}
+
+/* Safe area padding for mobile */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Touch-friendly tap targets */
+@media (hover: none) {
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

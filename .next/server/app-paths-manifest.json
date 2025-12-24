@@ -1,0 +1,6 @@
+{
+  "/page": "app/page.js",
+  "/game/[gameId]/page": "app/game/[gameId]/page.js",
+  "/join/page": "app/join/page.js",
+  "/lobby/[gameId]/page": "app/lobby/[gameId]/page.js"
+}

@@ -1,0 +1,244 @@
+Descripción General
+Crea una aplicación Android nativa del juego UNO con un sistema de inicio de sesión simplificado y acceso mediante códigos de partida. Un jugador actúa como HOST (anfitrión) que crea la partida y comparte un código, mientras otros jugadores se unen usando ese código. Máximo 8 jugadores por partida con chat integrado.
+
+Características Principales
+1. Sistema de Acceso Simplificado
+Pantalla de inicio única:
+
+Campo para ingresar nombre de jugador (sin registro obligatorio)
+
+Botón "Crear Partida" (convierte al usuario en HOST)
+
+Botón "Unirse a Partida" (para ingresar código)
+
+Opción "Jugar Solo" (vs IA)
+
+Sin registros complejos: No requiere email, contraseña ni verificación
+
+Perfiles temporales: Datos guardados localmente durante la sesión
+
+2. Sistema de Códigos de Partida
+Creación como HOST:
+
+Al hacer clic en "Crear Partida", genera automáticamente un código de 6 caracteres (ej: "A3B9C7")
+
+Pantalla de sala de espera con el código visible grande
+
+Botón "Copiar Código" para compartir
+
+Opciones de partida configurables por el HOST:
+
+Número máximo de jugadores (2-8)
+
+Reglas especiales (apilamiento, penalizaciones)
+
+Límite de tiempo por turno
+
+Unirse a partida:
+
+Ingresar código manualmente o escanear QR
+
+Validación en tiempo real del código
+
+Unirse a la sala de esperia del HOST
+
+3. Sala de Espera (Lobby)
+Vista HOST:
+
+Lista de jugadores conectados con avatares/iconos
+
+Botón para expulsar jugadores (solo HOST)
+
+Botón "Iniciar Partida" (solo HOST, se habilita con mínimo 2 jugadores)
+
+Chat de sala pre-partida
+
+Configuración de reglas editable
+
+Vista INVITADO:
+
+Ver lista de jugadores conectados
+
+Chat de sala pre-partida
+
+Esperar a que HOST inicie la partida
+
+Indicador "HOST" junto al nombre del creador
+
+4. Sistema de Conexión Directa
+Tecnología: WebSockets o conexión P2P simplificada
+
+Arquitectura cliente-cliente con HOST como coordinador
+
+Sin servidor centralizado: El HOST gestiona la lógica del juego
+
+Reconexión automática si un jugador pierde conexión
+
+Transferencia de HOST: Si el HOST abandona, se asigna automáticamente a otro jugador
+
+5. Chat Integrado
+Dos modos de chat:
+
+Chat de partida: Durante el juego, interfaz minimizable
+
+Chat de sala: En el lobby antes de comenzar
+
+Características:
+
+Burbujas de mensajes con nombre del jugador
+
+Mensajes rápidos predeterminados: "¡UNO!", "Buena jugada", "Apúrate"
+
+Emojis básicos
+
+Notificación sonora para mensajes nuevos
+
+Historial de chat guardado durante la partida
+
+6. Núcleo del Juego UNO
+Interfaz adaptada para 2-8 jugadores:
+
+Vista circular o radial para jugadores múltiples
+
+Mano del jugador en la parte inferior
+
+Cartas de oponentes mostradas como contadores o dorsos
+
+Gestión de turnos con indicador visual claro
+
+Cartas especiales con animaciones:
+
++2, +4, Cambio de color, Cambio de sentido, Pierde turno
+
+Sistema "¡UNO!" con botón dedicado y penalización si se olvida
+
+Finalización: Cálculo automático de puntuación y ganador
+
+Requisitos Técnicos Específicos
+Arquitectura
+MVVM con LiveData/StateFlow
+
+Repository pattern para gestión de datos
+
+Inyección de dependencias con Hilt
+
+Comunicación en Red
+Biblioteca: Socket.IO o WebSockets nativos
+
+Estructura de mensajes:
+
+json
+{
+  "type": "game_action|chat|player_join",
+  "player": "nombre_jugador",
+  "data": {},
+  "room_code": "ABC123"
+}
+NAT traversal para conexiones directas
+
+Fallback: Si conexión directa falla, usar servidor de retransmisión simple
+
+Almacenamiento Local
+SharedPreferences para:
+
+Nombre del jugador (último usado)
+
+Configuraciones de audio/visuales
+
+Historial de códigos recientes
+
+Room Database para:
+
+Historial de partidas locales
+
+Estadísticas del jugador
+
+Interfaz de Usuario
+Jetpack Compose para UI moderna
+
+Diseño responsive para tablets y teléfonos
+
+Tema: Colores UNO (rojo, amarillo, verde, azul) con modo oscuro/ligero
+
+Animaciones:
+
+Reparto de cartas con efecto cascada
+
+Transición de lobby a partida
+
+Efectos al jugar cartas especiales
+
+Flujo de la Aplicación
+Secuencia 1: Crear Partida
+text
+Pantalla Inicial → (Nombre Jugador) → "Crear Partida" 
+→ Generar Código Aleatorio → Sala de Espera (como HOST)
+→ Esperar jugadores → Configurar reglas → "Iniciar" → Juego
+Secuencia 2: Unirse a Partida
+text
+Pantalla Inicial → (Nombre Jugador) → "Unirse a Partida" 
+→ Ingresar Código → Validar → Sala de Esperia (como INVITADO)
+→ Esperar que HOST inicie → Juego
+Secuencia 3: Juego en Curso
+text
+Lobby → Inicio Partida → Distribuir cartas → Turnos rotativos
+→ Chat disponible durante juego → Finalizar → Mostrar resultados
+→ Opción: "Volver al Lobby" o "Nueva Partida"
+Características Adicionales
+Para el HOST
+Poderes especiales:
+
+Pausar/Reanudar partida
+
+Expulsar jugadores problemáticos
+
+Modificar reglas sobre la marcha (si se acordó)
+
+Panel de administración durante el juego
+
+Chat Avanzado
+Comandos especiales (solo HOST):
+
+/kick [nombre] - Expulsar jugador
+
+/pause - Pausar partida
+
+/rules - Mostrar reglas actuales
+
+Filtro de palabras opcional
+
+Recuperación de Errores
+Conexión perdida: Intentar reconectar automáticamente por 30 segundos
+
+HOST desconectado: Elección automática de nuevo HOST
+
+Código inválido: Mensaje claro y opción para reintentar
+
+Entregables Esperados
+APK funcional para Android 8.0+
+
+Código fuente bien estructurado y comentado
+
+Documentación técnica incluyendo:
+
+Protocolo de comunicación
+
+Diagrama de flujo de estados del juego
+
+Guía de despliegue
+
+Guía de usuario simple con imágenes
+
+Notas de Implementación
+Priorizar simplicidad sobre características complejas
+
+El sistema de código debe ser fácil de compartir (código corto, sin caracteres confusos)
+
+Minimizar dependencias externas
+
+Optimizar consumo de batería en conexiones prolongadas
+
+Probar con diferentes conexiones de red (WiFi, 4G, redes con restricciones)
+
+Objetivo principal: Experiencia UNO fluida con mínimo de configuración, ideal para partidas rápidas con amigos sin necesidad de registros complejos.
+
